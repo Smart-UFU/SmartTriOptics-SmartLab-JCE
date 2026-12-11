@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SmartTriOptics — Spectrophotometric configuration and measurement interface">
+  <title>SmartTriOptics</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <header>
+    <div class="header-row">
+      <img src="/ufu_logo.png" alt="UFU Logo" class="logo logo-left" id="logo-ufu">
+
+      <div class="header-titles">
+        <h1>Smart<span>TriOptics</span></h1>
+        <p class="subtitle">Portable Photometer and Fluorimeter</p>
+      </div>
+
+      <img src="/smart_logo.png" alt="SmartLab Logo" class="logo logo-right" id="logo-smart">
+    </div>
+    <div id="status-badge">Connecting...</div>
+  </header>
+
+  <main>
+
+    <!-- ═══ Section: Sensor Configuration ═══ -->
+    <section class="card" id="config-section">
+      <h2><span class="icon">⚙</span> Configuration</h2>
+
+      <div class="form-group">
+        <label for="analyte">Analyte Type</label>
+        <select id="analyte">
+          <option value="none">Custom (Manual)</option>
+          <option value="nitrite">Nitrite</option>
+          <option value="sulfate">Sulfate</option>
+          <option value="quinine">Quinine</option>
+        </select>
+      </div>
+
+      <div id="manual-panel" class="manual-panel visible">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="gain">Gain</label>
+            <select id="gain">
+              <option value="0">1X</option>
+              <option value="1">2X</option>
+              <option value="2">4X</option>
+              <option value="3">8X</option>
+              <option value="4" selected>16X</option>
+              <option value="5">32X</option>
+              <option value="6">64X</option>
+              <option value="7">128X</option>
+              <option value="8">256X</option>
+              <option value="9">512X</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="channel">Wavelength</label>
+            <select id="channel" data-color-select>
+              <option value="0">415nm</option>
+              <option value="1">445nm</option>
+              <option value="2">480nm</option>
+              <option value="3">515nm</option>
+              <option value="4">555nm</option>
+              <option value="5" selected>590nm</option>
+              <option value="6">630nm</option>
+              <option value="7">680nm</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="time">Integration Time</label>
+            <select id="time">
+              <option value="0">0.281 s</option>
+              <option value="1">0.500 s</option>
+              <option value="2" selected>1.000 s</option>
+              <option value="3">1.500 s</option>
+              <option value="4">2.000 s</option>
+              <option value="5">2.500 s</option>
+              <option value="6">3.000 s</option>
+              <option value="7">3.500 s</option>
+              <option value="8">4.000 s</option>
+              <option value="9">4.500 s</option>
+              <option value="10">5.000 s</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mode">Measurement Mode</label>
+            <select id="mode">
+              <option value="ABS">Absorbance / Turbidity (ABS/TURB)</option>
+              <option value="FLU">Fluorescence (FLU)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group checkbox-group">
+          <label class="checkbox-label" for="all-channels">
+            <input type="checkbox" id="all-channels">
+            <span>Measure all 8 channels simultaneously (spectral scan)</span>
+          </label>
+        </div>
+      </div>
+
+      <button id="btn-apply" class="btn btn-primary">Apply Configuration</button>
+    </section>
+
+    <!-- ═══ Section: Measurement Control ═══ -->
+    <section class="card" id="measure-section">
+      <h2><span class="icon">📊</span> Measurement</h2>
+
+      <div class="measure-buttons">
+        <button id="btn-ref" class="btn btn-secondary" disabled>Measure Reference (Blank)</button>
+        <div id="ref-status" class="ref-status hidden"></div>
+        <button id="btn-measure" class="btn btn-primary" disabled>Start Measurement</button>
+      </div>
+
+      <div id="progress-area" class="progress-area hidden">
+        <div class="spinner"></div>
+        <p id="progress-text">Measuring...</p>
+        <div class="progress-bar-track">
+          <div id="progress-bar" class="progress-bar-fill"></div>
+        </div>
+        <div class="progress-details">
+          <span id="progress-time">0.0 s</span>
+          <span id="progress-count">N: 0</span>
+          <span id="progress-value">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Section: Measurement Result ═══ -->
+    <section class="card" id="result-section">
+      <h2><span class="icon">📈</span> Result</h2>
+      <div id="result-area" class="result-area">
+        <p class="result-placeholder">No measurement taken yet</p>
+      </div>
+    </section>
+
+    <!-- ═══ Section: History & Export (CSV / Excel) ═══ -->
+    <section class="card" id="export-section">
+      <h2><span class="icon">💾</span> History &amp; Export</h2>
+
+      <div class="form-group">
+        <label for="export-filename">File Name (without extension)</label>
+        <input type="text" id="export-filename" placeholder="smarttrioptics_measurements" autocomplete="off">
+      </div>
+
+      <div class="export-table-wrap">
+        <table id="results-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Analyte/Mode</th>
+              <th>Gain</th>
+              <th>Time (s)</th>
+              <th>Channel(s)</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody id="results-body">
+            <tr><td colspan="6" class="empty-row">No measurements in history yet</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="export-buttons">
+        <button id="btn-download-csv" class="btn btn-outline">Download CSV</button>
+        <button id="btn-download-xlsx" class="btn btn-outline">Download Excel</button>
+        <button id="btn-clear-history" class="btn btn-outline btn-danger-outline">Clear History</button>
+      </div>
+    </section>
+
+    <!-- ═══ Section: Calibration Curve (concentration x measured value, per channel) ═══ -->
+    <section class="card" id="calibration-section">
+      <h2><span class="icon">📉</span> Calibration Curve</h2>
+
+      <div class="form-group">
+        <label for="calib-channel-select">Channel (Wavelength)</label>
+        <select id="calib-channel-select" data-color-select>
+          <option value="0">415nm</option>
+          <option value="1">445nm</option>
+          <option value="2">480nm</option>
+          <option value="3">515nm</option>
+          <option value="4">555nm</option>
+          <option value="5" selected>590nm</option>
+          <option value="6">630nm</option>
+          <option value="7">680nm</option>
+        </select>
+      </div>
+
+      <p class="section-note" id="calib-mode-note">
+        Y axis (current mode): <strong id="calib-mode-label">ABS/TURB</strong>
+        — automatically set by the measurement mode configured above.
+      </p>
+
+      <div class="form-group">
+        <label for="calib-unit-input">Concentration Unit (X axis)</label>
+        <input type="text" id="calib-unit-input" placeholder="e.g. mg/L, µM, ppm" autocomplete="off" maxlength="24">
+      </div>
+
+      <hr class="divider">
+
+      <div class="form-group">
+        <label for="calib-concentration-input">Known Concentration</label>
+        <input type="number" id="calib-concentration-input" min="0" step="any" placeholder="e.g. 10">
+      </div>
+
+      <div class="form-group">
+        <label>Measured Values (replicates)</label>
+        <div class="slope-inputs" id="calib-value-inputs-container">
+          <input type="number" step="any" class="calib-value-input" placeholder="Value 1">
+          <input type="number" step="any" class="calib-value-input" placeholder="Value 2">
+          <input type="number" step="any" class="calib-value-input" placeholder="Value 3">
+        </div>
+        <button type="button" class="btn-link" id="btn-add-calib-value">+ Add another value</button>
+      </div>
+      <p class="section-note">
+        Fill in only the fields you want to use. If more than one value is
+        entered for the same point, the standard deviation is calculated automatically.
+      </p>
+
+      <button id="btn-save-calibration-point" class="btn btn-primary">Save Calibration Point</button>
+
+      <hr class="divider">
+
+      <div class="chart-container">
+        <canvas id="calibration-chart" width="600" height="240"></canvas>
+        <div class="chart-empty-state" id="calibration-chart-empty">No calibration points saved yet for this channel/mode.</div>
+      </div>
+      <p class="axis-note" id="calib-axis-note">X axis: Concentration &nbsp;|&nbsp; Y axis: ABS/TURB, mean ± SD</p>
+      <div id="calibration-equation" class="calibration-equation"></div>
+
+      <!-- ═══ List of saved points, with option to remove individually ═══ -->
+      <div id="calibration-points-list" class="calibration-points-list"></div>
+
+      <button id="btn-clear-calibration" class="btn-link btn-danger-link">Clear all points for this channel/mode</button>
+
+      <hr class="divider">
+
+      <p class="section-note">
+        Calibration points are stored on the device and are erased when the web
+        interface is re-uploaded (<code>pio run -t uploadfs</code>). Export a
+        backup first and import it afterwards.
+      </p>
+      <div class="export-buttons">
+        <button id="btn-export-calibration" class="btn btn-outline">Export Backup</button>
+        <button id="btn-import-calibration" class="btn btn-outline">Import Backup</button>
+        <input type="file" id="input-import-calibration" accept=".json,application/json" hidden>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>SmartTriOptics &copy; 2025 &mdash; ESP32-S3 + AS7341 &mdash; SmartLab, Federal University of Uberlândia</p>
+  </footer>
+
+  <!-- Locally vendored library to generate .xlsx offline (see /xlsx.LICENSE.txt) -->
+  <script src="/xlsx.core.min.js"></script>
+  <script src="/script.js"></script>
+</body>
+</html>
